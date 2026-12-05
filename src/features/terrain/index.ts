@@ -1,2 +1,5 @@
 export { Chart } from './ui/Chart';
-export { blocked, waterAt, visibility } from './model/field';
+export {
+  blocked, depthAt, heave, phaseGap, pressureAt, rock, saturationTemperature,
+  seabed, ventSites, visibility, waterAt,
+} from './model/field';

@@ -1,9 +1,9 @@
-import { BatteryMedium, Navigation, Shield } from 'lucide-react';
+import { BatteryMedium, Navigation, Shield, Timer } from 'lucide-react';
 import { DIRECTION, type Point } from '../../../shared/geometry';
 import type { Dive } from '../../../shared/document';
 import { useDirection } from '../model/useDirection';
 
-export function Helm({ dive, throttle, setThrottle, move }: { dive: Dive; throttle: number; setThrottle:(n:number)=>void; move:(p:Point)=>void }) {
+export function Helm({ dive, throttle, setThrottle, move, hover }: { dive: Dive; throttle: number; setThrottle:(n:number)=>void; move:(p:Point)=>void; hover:()=>void }) {
   const available=dive.outcome==='active';
   useDirection(move,available);
   return <section className="panel side-panel">
@@ -20,7 +20,10 @@ export function Helm({ dive, throttle, setThrottle, move }: { dive: Dive; thrott
             return <button key={name} disabled={!available} aria-label={`向${name}航行`} onClick={()=>move(DIRECTION[key])}>{['↑','←','↓','→'][i]}</button>;
           })}
         </div>
-        <label className="range">推力 <strong>{throttle*25}%</strong><input type="range" min="1" max="4" value={throttle} onChange={e=>setThrottle(+e.target.value)} disabled={!available}/></label>
+        <div className="helm-side">
+          <label className="range">推力 <strong>{throttle*25}%</strong><input type="range" min="1" max="4" value={throttle} onChange={e=>setThrottle(+e.target.value)} disabled={!available}/></label>
+          <button className="action" onClick={hover} disabled={!available}><Timer size={14}/> 悬停 {dive.hoverLeft>0?`${dive.hoverLeft.toFixed(0)}s`:''}</button>
+        </div>
       </div>
     </div>
   </section>;

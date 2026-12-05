@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
+import type { OpticalStatus, Phase } from '../../../shared/document';
+import { opticalLabel } from '../lib/phase';
 
-export function Sweep({ samples, identified }: { samples: number[]; identified: boolean }) {
+export function Sweep({ samples, identified, scatter, phase, optical }: { samples: number[]; identified: boolean; scatter: number; phase: Phase; optical: OpticalStatus }) {
   const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
     const ctx=ref.current?.getContext('2d');
@@ -12,12 +14,22 @@ export function Sweep({ samples, identified }: { samples: number[]; identified: 
       const a=i*Math.PI/4;
       ctx.beginPath();ctx.moveTo(56,56);ctx.lineTo(56+Math.cos(a)*46,56+Math.sin(a)*46);ctx.stroke();
       if(identified) {
-        ctx.strokeStyle='#8ef0d0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(56,56);
-        ctx.lineTo(56+Math.cos(a)*samples[i]*43,56+Math.sin(a)*samples[i]*43);ctx.stroke();
+        const reach=samples[i]*43*(1-.55*Math.max(0,scatter-.5));
+        ctx.strokeStyle= optical==='blocked' ? '#e9a26e' : '#8ef0d0';
+        ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(56,56);
+        ctx.lineTo(56+Math.cos(a)*reach,56+Math.sin(a)*reach);ctx.stroke();
         ctx.strokeStyle='#346373';ctx.lineWidth=1;
       }
     }
-    ctx.fillStyle='#b3eedf';ctx.fillRect(54,54,4,4);
-  },[samples,identified]);
-  return <canvas ref={ref} width="112" height="112" aria-label={identified?'最近扫描方向强度，从东起顺时针，'+samples.map(n=>Math.round(n*100)+'%').join('，'):'等待传感器扫描'}/>;
+    if (optical==='blocked') {
+      ctx.strokeStyle='#e9a26e88';
+      for (let i=0;i<9;i++) ctx.fillRect((i*13+3)%108, (i*29+7)%108, 3, 3);
+    }
+    ctx.fillStyle= phase==='vapor' ? '#f3c184' : '#b3eedf';
+    ctx.fillRect(54,54,4,4);
+  },[samples,identified,scatter,phase,optical]);
+  const text = optical==='blocked' ? `光散射光路遮断 · ${scatter.toFixed(2)}`
+    : identified ? `最近扫描方向强度，从东起顺时针，${samples.map(n=>Math.round(n*100)+'%').join('，')}`
+    : `等待传感器扫描 · ${opticalLabel[optical]}`;
+  return <canvas ref={ref} width="112" height="112" aria-label={text}/>;
 }
